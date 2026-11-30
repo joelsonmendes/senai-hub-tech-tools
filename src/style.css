@@ -9,3 +9,8 @@
 .hero-image{width:43%;background-size:100% 100%,auto 94%;background-position:center,right center;mask-image:linear-gradient(90deg,transparent,#000 35%);opacity:.85}
 .hero-text{max-width:65%}
 @media(max-width:700px){.hero-image{width:49%;background-size:100% 100%,auto 78%;background-position:center,right bottom;opacity:.42}.hero-text{max-width:100%}}
+
+/* V19.1 — integração contínua da fotografia com o banner. */
+.hero{background:linear-gradient(90deg,#090d12 0%,#101216 48%,#1b1718 100%)}
+.hero-image{width:43%;top:0;bottom:0;right:0;background: url('/hero-technician.webp') right center / auto 100% no-repeat;opacity:1;mask-image:linear-gradient(90deg,transparent 0%,transparent 27%,#000 72%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 27%,#000 72%)}
+@media(max-width:760px){.hero-image{width:75%;background-size:auto 100%;opacity:.45;mask-image:linear-gradient(90deg,transparent 0%,#000 85%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 85%)}}
