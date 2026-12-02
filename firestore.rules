@@ -11,7 +11,15 @@ service cloud.firestore {
       allow read: if isAdmin() || (request.auth != null &&
         exists(/databases/$(database)/documents/docentes/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/docentes/$(request.auth.uid)).data.ativo == true &&
-        resource.data.publicado == true);
+        resource.data.publicado == true && resource.data.documentos == []);
+      allow create, update, delete: if isAdmin();
+    }
+    match /documentos_bancadas/{id} {
+      allow read: if isAdmin() || (request.auth != null &&
+        exists(/databases/$(database)/documents/docentes/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/docentes/$(request.auth.uid)).data.ativo == true &&
+        resource.data.publicado == true &&
+        (resource.data.acesso == 'todos' || request.auth.uid in resource.data.docentes));
       allow create, update, delete: if isAdmin();
     }
     match /ferramentas/{id} {
