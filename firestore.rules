@@ -7,6 +7,13 @@ service cloud.firestore {
         get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.ativo == true &&
         get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.papel == 'admin';
     }
+    match /bancadas_docentes/{id} {
+      allow read: if isAdmin() || (request.auth != null &&
+        exists(/databases/$(database)/documents/docentes/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/docentes/$(request.auth.uid)).data.ativo == true &&
+        resource.data.publicado == true);
+      allow create, update, delete: if isAdmin();
+    }
     match /ferramentas/{id} {
       allow get, list: if isAdmin() || resource.data.publicado == true;
       allow create, update, delete: if isAdmin();
