@@ -22,6 +22,10 @@ service cloud.firestore {
         (resource.data.acesso == 'todos' || request.auth.uid in resource.data.docentes));
       allow create, update, delete: if isAdmin();
     }
+    match /laboratorios_vitrine/{id} {
+      allow get, list: if isAdmin() || resource.data.publicado == true;
+      allow create, update, delete: if isAdmin();
+    }
     match /ferramentas/{id} {
       allow get, list: if isAdmin() || resource.data.publicado == true;
       allow create, update, delete: if isAdmin();
