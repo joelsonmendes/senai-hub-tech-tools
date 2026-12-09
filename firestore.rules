@@ -26,6 +26,24 @@ service cloud.firestore {
       allow get, list: if isAdmin() || resource.data.publicado == true;
       allow create, update, delete: if isAdmin();
     }
+    match /analytics_events/{id} {
+      allow get, list: if isAdmin();
+      allow create: if request.resource.data.keys().hasAll(['visitor','session','type','section','toolId','toolName','createdAt'])
+        && request.resource.data.keys().hasOnly(['visitor','session','type','section','toolId','toolName','createdAt'])
+        && request.resource.data.visitor is string
+        && request.resource.data.visitor.matches('[a-f0-9-]{36}')
+        && request.resource.data.session is string
+        && request.resource.data.session.matches('[a-f0-9-]{36}')
+        && request.resource.data.type in ['page','tool']
+        && request.resource.data.section is string
+        && request.resource.data.section.size() <= 80
+        && request.resource.data.toolId is string
+        && request.resource.data.toolId.size() <= 150
+        && request.resource.data.toolName is string
+        && request.resource.data.toolName.size() <= 180
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     match /ferramentas/{id} {
       allow get, list: if isAdmin() || resource.data.publicado == true;
       allow create, update, delete: if isAdmin();
