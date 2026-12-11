@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+ function admin(){return request.auth != null && firestore.exists(/databases/(default)/documents/administradores/$(request.auth.uid)) && firestore.get(/databases/(default)/documents/administradores/$(request.auth.uid)).data.ativo == true && firestore.get(/databases/(default)/documents/administradores/$(request.auth.uid)).data.papel == 'admin';}
+ function allowed(c,m){return request.auth != null && firestore.exists(/databases/(default)/documents/docentes/$(request.auth.uid)) && firestore.get(/databases/(default)/documents/docentes/$(request.auth.uid)).data.ativo == true && firestore.exists(/databases/(default)/documents/ped_grants/$(request.auth.uid + '_' + c)) && firestore.get(/databases/(default)/documents/ped_grants/$(request.auth.uid + '_' + c)).data.enabled == true && m in firestore.get(/databases/(default)/documents/ped_grants/$(request.auth.uid + '_' + c)).data.modules;}
+ function valid(){return request.resource.size <= 15 * 1024 * 1024 && request.resource.contentType.matches('application/pdf|image/(jpeg|png|webp)');}
+ match /pedagogia/{c}/biblioteca/{m}/{file} {
+ allow read: if admin() || allowed(c,m);
+ allow create: if admin() && valid();
+ allow delete: if admin();
+ }
+ match /pedagogia/{c}/evidencias/{t}/{uid}/{file} {
+ allow read: if admin() || (allowed(c,'evidencias') && request.auth.uid == uid && request.auth.uid in firestore.get(/databases/(default)/documents/ped_courses/$(c)/classes/$(t)).data.docentes);
+ allow create: if valid() && (admin() || (allowed(c,'evidencias') && request.auth.uid == uid && request.auth.uid in firestore.get(/databases/(default)/documents/ped_courses/$(c)/classes/$(t)).data.docentes));
+ allow delete: if admin();
+ }
+ }
+}
