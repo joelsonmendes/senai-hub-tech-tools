@@ -129,3 +129,9 @@
 .experience-v26.theme-light .top-brand{color:#162235}
 .experience-v26.theme-light .top-brand em{color:#a6460b}
 .experience-v26.theme-light .bench-library>input{background:#fff;color:#162235;border:1px solid #8795a6}
+
+/* V26.5 — contenção dos ícones técnicos */
+.experience-v26 .tool-grid .tool-header{grid-template-rows:64px auto;row-gap:12px}
+.experience-v26 .tool-grid .tool-header>span{width:64px!important;height:64px!important;min-width:0;min-height:0;max-width:64px;max-height:64px;overflow:hidden;display:grid;place-items:center}
+.experience-v26 .tool-grid .tool-header>span>img,.experience-v26 .tool-grid .tool-header>span>svg{display:block;width:100%;height:100%;max-width:64px;max-height:64px;min-width:0;min-height:0;object-fit:contain}
+.experience-v26 .tool-grid .tool-header>h3{align-self:start;margin:0}
