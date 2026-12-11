@@ -100,3 +100,20 @@
 .experience-v26.theme-light .tool-grid>.tool{border-color:#e6bc99;box-shadow:0 2px 8px #8b4a1610}
 @media(max-width:700px){.experience-v26 .tool-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}.experience-v26 .tool-grid>.tool{min-height:0}}
 @media(prefers-reduced-motion:reduce){.experience-v26 .tool-grid>.tool{transition:none}}
+
+/* V26.3 — semantic light theme, including administrative surfaces */
+.experience-v26{color-scheme:dark;--ui-text:#f1f5f9;--ui-muted:#b8c5d4;--ui-surface:#142131;--ui-border:#536174;--ui-accent:#ffad65}
+.experience-v26.theme-light{color-scheme:light;--ui-text:#162235;--ui-muted:#475569;--ui-surface:#fff;--ui-border:#a9b4c1;--ui-accent:#a6460b;color:var(--ui-text)}
+.theme-light .sidebar,.theme-light .modal,.theme-light .modal-title,.theme-light .lab-tile,.theme-light .lab-grid figure,.theme-light .lab-editor,.theme-light .bench-card,.theme-light .bench-library .editor .editor,.theme-light .analytics-kpis article,.theme-light .catalog-search,.theme-light .section-empty,.theme-light .empty{background:var(--ui-surface);color:var(--ui-text);border-color:var(--ui-border)}
+.theme-light .sidebar nav button,.theme-light .side-bottom,.theme-light .lab-tile p,.theme-light .lab-editor p,.theme-light .bench-library,.theme-light .bench-library p,.theme-light .analytics-dashboard,.theme-light .analytics-dashboard p,.theme-light .analytics-dashboard footer,.theme-light .admin-list small,.theme-light .qr-config p,.theme-light .icon-hint,.theme-light .news p{color:var(--ui-muted)}
+.theme-light .sidebar nav button.active,.theme-light .sidebar nav button:hover{background:#fff0e2;color:#923b08;border-color:#d97932}
+.theme-light .modal input:not([type=checkbox]),.theme-light .modal textarea,.theme-light .modal select,.theme-light .editor input:not([type=checkbox]),.theme-light .editor textarea,.theme-light .editor select,.theme-light .bench-library input:not([type=checkbox]),.theme-light .bench-library select,.theme-light .bench-library textarea,.theme-light .analytics-controls select{background:#fff;color:var(--ui-text);border-color:#8795a6}
+.theme-light input::placeholder,.theme-light textarea::placeholder{color:#64748b;opacity:1}
+.theme-light .admin-button,.theme-light .menu-toggle,.theme-light .modal-title button,.theme-light .admin-list button,.theme-light .form-actions button:not(.primary),.theme-light .qr-config button,.theme-light .bench-library button:not(.primary),.theme-light .analytics-consent button,.theme-light .analytics-controls button{background:#f8fafc;color:var(--ui-text);border-color:var(--ui-border)}
+.theme-light .feedback,.theme-light .bench-library h3,.theme-light .analytics-kpis strong,.theme-light .favorite-v26,.theme-light .news h2 span,.theme-light .top-brand em,.theme-light .brand .orange,.theme-light .slashes,.theme-light .qr-panel>button{color:var(--ui-accent)}
+.theme-light .warning{background:#fff4e6;color:#78350f;border-color:#d9a36f}
+.theme-light .lab-placeholder{background:#e7edf4;color:#475569}
+.theme-light .hero,.theme-light .hero h1,.theme-light .hero-links{color:#fff}
+.theme-light .hero h1 span,.theme-light .hero .eyebrow{color:#ffad65}
+.theme-light .access,.theme-light .primary,.theme-light .upload,.theme-light .hero-cta{color:#111}
+.theme-light .section-page .tool[style*="gradient"]{background:#fff!important;color:var(--ui-text)}
