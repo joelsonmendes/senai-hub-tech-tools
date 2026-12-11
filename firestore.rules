@@ -24,7 +24,7 @@ service cloud.firestore {
       allow read: if isAdmin() || courseGrant(c);
       allow write: if isAdmin();
       match /classes/{t} {
-        allow read: if isAdmin() || courseGrant(c);
+        allow read: if isAdmin() || (courseGrant(c) && request.auth.uid in resource.data.docentes);
         allow write: if isAdmin();
       }
       match /modules/{m}/items/{id} {
@@ -41,6 +41,7 @@ service cloud.firestore {
           && request.resource.data.note is string && request.resource.data.note.size() <= 10000
           && request.resource.data.turma is string
           && exists(/databases/$(database)/documents/ped_courses/$(c)/classes/$(request.resource.data.turma))
+          && (isAdmin() || request.auth.uid in get(/databases/$(database)/documents/ped_courses/$(c)/classes/$(request.resource.data.turma)).data.docentes)
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
