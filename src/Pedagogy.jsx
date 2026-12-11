@@ -6,8 +6,9 @@ const modules=[['praticas','Caderno de práticas','Roteiros, procedimentos, equi
 const defaults=['Instalador de Sistemas Fotovoltaicos','Instalações Elétricas Prediais','Eletricista Industrial 4.0','Automação Industrial','Eletricista de Redes de Distribuição','Técnico em Eletrotécnica','Técnico em Energias Renováveis'];
 export default function Pedagogy({user,isAdmin}){
 const [courses,C]=useState([]),[grants,G]=useState([]),[teachers,T]=useState([]),[course,Q]=useState(''),[module,M]=useState(''),[items,I]=useState([]),[classes,K]=useState([]),[turma,U]=useState(''),[logs,L]=useState([]),[teacher,H]=useState(''),[name,N]=useState(''),[body,B]=useState(''),[url,V]=useState(''),[msg,S]=useState(''),[busy,F]=useState(false),[editing,J]=useState(null),[version,W]=useState('1.0'),[owner,O]=useState(''),[published,P]=useState(true);
-const listen=(ref,fn)=>onSnapshot(ref,s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{fn([]);S(e.message)});
-useEffect(()=>{C([]);G([]);T([]);Q('');M('');const off=[];if(isAdmin){off.push(listen(collection(db,'ped_courses'),C),listen(collection(db,'docentes'),T),listen(collection(db,'ped_grants'),G))}else off.push(listen(query(collection(db,'ped_grants'),where('uid','==',user.uid)),G));return()=>off.forEach(f=>f())},[user.uid,isAdmin]);
+const listen=(ref,fn)=>onSnapshot(ref,s=>fn(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{fn([]);S(e.message)});
+useEffect(()=>{C([]);G([]);T([]);H('');Q('');M('');const off=[];if(isAdmin){off.push(listen(collection(db,'ped_courses'),C),listen(collection(db,'docentes'),T),listen(collection(db,'ped_grants'),G))}else off.push(listen(query(collection(db,'ped_grants'),where('uid','==',user.uid)),G));return()=>off.forEach(f=>f())},[user.uid,isAdmin]);
+useEffect(()=>{if(teacher&&!teachers.some(t=>t.id===teacher&&t.ativo===true))H('')},[teachers,teacher]);
 const available=isAdmin?courses:grants.filter(g=>g.enabled).map(g=>({id:g.courseId,name:g.courseName}));
 const grant=grants.find(g=>g.uid===(isAdmin?teacher:user.uid)&&g.courseId===course);
 const allowed=k=>isAdmin||!!(grant?.enabled&&grant.modules?.includes(k));
@@ -17,9 +18,9 @@ async function run(fn){F(true);S('');try{await fn();S('Registro salvo.');N('');B
 const selected=available.find(c=>c.id===course);
 const safeLink=v=>{try{return new URL(v).protocol==='https:'}catch{return false}};
 return <section className="pedagogy"><h2>Ambiente Pedagógico</h2><p>Gestão integrada de cursos, práticas e execução docente.</p>{isAdmin&&<div className="ped-panel"><h3>Gestão Pedagógica</h3><button disabled={busy} onClick={()=>run(async()=>{for(const [i,n] of defaults.entries())await setDoc(doc(db,'ped_courses','energia-'+i),{name:n},{merge:true})})}>Cadastrar cursos padrão</button><form onSubmit={e=>{e.preventDefault();run(()=>addDoc(collection(db,'ped_courses'),{name:name.trim()}))}}><label>Novo curso<input required value={name} onChange={e=>N(e.target.value)}/></label><button disabled={busy}>Cadastrar curso</button></form></div>}
-<label>Curso<select value={course} onChange={e=>{Q(e.target.value);M('');N('');B('');V('');J(null);W('1.0');O('');P(true)}}><option value="">Selecione um curso</option>{available.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+<label>Curso<select value={course} onChange={e=>{Q(e.target.value);H('');M('');N('');B('');V('');J(null);W('1.0');O('');P(true)}}><option value="">Selecione um curso</option>{available.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
 {!available.length&&!isAdmin&&<p>Nenhum curso habilitado pela coordenação.</p>}
-{selected&&<><h3 className="ped-title">{selected.name}</h3>{isAdmin&&<div className="ped-panel"><h3>Permissões individuais</h3><select aria-label="Docente" value={teacher} onChange={e=>H(e.target.value)}><option value="">Selecione o docente</option>{teachers.filter(t=>t.ativo).map(t=><option key={t.id} value={t.id}>{t.nome||t.email||t.id}</option>)}</select>{teacher&&<><button disabled={busy} onClick={()=>run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{uid:teacher,courseId:course,courseName:selected.name,enabled:!grant?.enabled,modules:grant?.modules||[],classes:grant?.classes||[]},{merge:true}))}>{grant?.enabled?'Bloquear curso':'Habilitar curso'}</button>{modules.map(([k,t])=><label key={k}><input type="checkbox" disabled={busy||!grant?.enabled} checked={!!grant?.modules?.includes(k)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{...grant,modules:checked?[...new Set([...(grant.modules||[]),k])]:grant.modules.filter(x=>x!==k)},{merge:true}))}}/>{t}</label>)}</>}</div>}
+{selected&&<><h3 className="ped-title">{selected.name}</h3>{isAdmin&&<div className="ped-panel"><h3>Permissões individuais</h3><TeacherDirectory accounts={teachers} selected={teacher} choose={H} busy={busy}/>{teacher&&<><button disabled={busy} onClick={()=>run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{uid:teacher,courseId:course,courseName:selected.name,enabled:!grant?.enabled,modules:grant?.modules||[],classes:grant?.classes||[]},{merge:true}))}>{grant?.enabled?'Bloquear curso':'Habilitar curso'}</button>{modules.map(([k,t])=><label key={k}><input type="checkbox" disabled={busy||!grant?.enabled} checked={!!grant?.modules?.includes(k)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{...grant,modules:checked?[...new Set([...(grant.modules||[]),k])]:grant.modules.filter(x=>x!==k)},{merge:true}))}}/>{t}</label>)}</>}</div>}
 <Units key={JSON.stringify([course,user.uid,isAdmin,teacher])} course={course} admin={isAdmin} teacher={teacher} grant={grant}/><div className="ped-panel"><h3>Turmas</h3>{isAdmin&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>addDoc(collection(db,'ped_courses',course,'classes'),{name:String(f.get('turma')).trim(),docentes:[]}));e.currentTarget.reset()}}><input name="turma" placeholder="Nome da turma" required/><button disabled={busy}>Cadastrar turma</button></form>}{isAdmin&&teacher&&classes.map(c=><label key={c.id}><input type="checkbox" disabled={busy} checked={(c.docentes||[]).includes(teacher)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_courses',course,'classes',c.id),{docentes:checked?[...new Set([...(c.docentes||[]),teacher])]:(c.docentes||[]).filter(x=>x!==teacher)},{merge:true}))}}/>Autorizar {c.name} para o docente selecionado</label>)}<select aria-label="Turma" value={turma} onChange={e=>U(e.target.value)}><option value="">Selecione a turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
 <div className="ped-grid">{modules.filter(([k])=>allowed(k)).map(([k,t,d,Icon])=><button key={k} className={'ped-module '+(module===k?'selected':'')} onClick={()=>{M(k);N('');B('');V('');J(null);W('1.0');O('');P(true)}}><Icon/><span><strong>{t}</strong><small>{d}</small></span><ChevronRight/></button>)}</div>
 {module&&allowed(module)&&<div className="ped-panel"><h3>{modules.find(m=>m[0]===module)?.[1]}</h3>{items.map(x=><article key={x.id}><strong>{x.title}</strong><p>Versão {x.version||'1.0'} · {x.owner||'Responsável não informado'} · {x.updatedAt?.toDate().toLocaleDateString('pt-BR')||'Sem data'} {isAdmin&&(x.published?' · Publicado':' · Bloqueado')}</p>{isAdmin&&<button type="button" onClick={()=>{J(x.id);N(x.title);B(x.body||'');V(x.url||'');W(x.version||'1.0');O(x.owner||'');P(x.published===true)}}>Editar / revisar</button>}<p style={{whiteSpace:'pre-wrap'}}>{x.body}</p>{safeLink(x.url)&&<a href={x.url} target="_blank" rel="noreferrer">Abrir material</a>}</article>)}{isAdmin&&<form onSubmit={e=>{e.preventDefault();run(async()=>{const base=collection(db,'ped_courses',course,'modules',module,'items');const data={title:name.trim(),body,url,version:version.trim(),owner:owner.trim(),published,updatedAt:serverTimestamp(),updatedBy:user.uid};if(editing){const target=doc(base,editing);await runTransaction(db,async tx=>{const previous=await tx.get(target);if(!previous.exists())throw Error('Material não encontrado');tx.set(doc(collection(target,'revisions')),{...previous.data(),archivedAt:serverTimestamp()});tx.update(target,data)})}else await addDoc(base,{...data,createdAt:serverTimestamp()});J(null);W('1.0');O('');P(true)})}}><label>Título<input required value={name} onChange={e=>N(e.target.value)}/></label><label>Conteúdo<textarea value={body} onChange={e=>B(e.target.value)}/></label><label>Link HTTPS<input type="url" value={url} onChange={e=>V(e.target.value)}/></label><label>Versão<input required value={version} onChange={e=>W(e.target.value)}/></label><label>Responsável pelo material<input required value={owner} onChange={e=>O(e.target.value)}/></label><label><input type="checkbox" checked={published} onChange={e=>P(e.target.checked)}/>Material habilitado</label><button disabled={busy||!!url&&!safeLink(url)}>{editing?'Salvar revisão':'Cadastrar material'}</button>{editing&&<button type="button" onClick={()=>{J(null);N('');B('');V('');W('1.0');O('');P(true)}}>Cancelar edição</button>}</form>}
@@ -144,4 +145,97 @@ function UnitLinks({course,unit,admin}){
       </section>
     })}
   </div>
+}
+
+const labQuery='https://firestore.googleapis.com/v1/projects/gen-lang-client-0303294800/databases/ai-studio-75cbf16f-52da-4cde-8628-72527020a20f/documents:runQuery';
+const normalizeSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const mail=value=>String(value||'').trim().toLowerCase();
+function matchTeacher(row,accounts,rows){
+  const linked=accounts.filter(a=>a.labTeacherId===row.id);
+  if(!linked.length&&rows.filter(r=>mail(r.email)===mail(row.email)).length!==1)return null;
+  const matches=linked.length?linked:accounts.filter(a=>mail(row.email)&&mail(a.email)===mail(row.email));
+  if(matches.length!==1 || !matches[0].ativo || (matches[0].labTeacherId&&matches[0].labTeacherId!==row.id))return null;
+  return matches[0];
+}
+async function readTeachers(signal){
+  const response=await fetch(labQuery,{method:'POST',signal,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({structuredQuery:{
+      from:[{collectionId:'teachers'}],
+      select:{fields:['name','email','department'].map(fieldPath=>({fieldPath}))},
+      where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'ACTIVE'}}}
+    }})});
+  if(!response.ok)throw Error('Consulta indisponível');
+  const rows=await response.json();
+  if(!Array.isArray(rows)||rows.some(r=>r.error))throw Error('Resposta inválida');
+  return rows.filter(r=>r.document).map(({document:d})=>({
+    id:d.name.split('/').pop(),name:d.fields?.name?.stringValue||'Sem nome',
+    email:d.fields?.email?.stringValue||'',area:d.fields?.department?.stringValue||''
+  })).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+function TeacherDirectory({accounts,selected,choose,busy}){
+  const [rows,setRows]=useState([]),[search,setSearch]=useState(''),[reload,refresh]=useState(0);
+  const [status,setStatus]=useState('loading'),[pending,setPending]=useState(null),[saving,setSaving]=useState(false);
+  const [error,setError]=useState('');
+  const active=accounts.filter(a=>a.ativo===true).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  const current=active.find(a=>a.id===selected);
+  useEffect(()=>{
+    const ctrl=new AbortController();
+    let disposed=false;
+    const timer=setTimeout(()=>ctrl.abort(),15000);
+    readTeachers(ctrl.signal).then(data=>{if(!disposed){setRows(data);setStatus('ready')}})
+      .catch(()=>{if(!disposed)setStatus('failed')}).finally(()=>clearTimeout(timer));
+    return ()=>{disposed=true;clearTimeout(timer);ctrl.abort()};
+  },[reload]);
+  const filtered=rows.filter(r=>normalizeSearch([r.name,r.email,r.area].join(' ')).includes(normalizeSearch(search)));
+  async function link(e){
+    e.preventDefault();
+    const uid=new FormData(e.currentTarget).get('account');
+    setSaving(true);setError('');
+    try{
+      await runTransaction(db,async tx=>{
+        const ref=doc(db,'docentes',uid),snap=await tx.get(ref);
+        if(!snap.data()?.ativo||snap.data()?.labTeacherId)throw Error();
+        tx.update(ref,{labTeacherId:pending.id});
+      });
+      choose(uid);setPending(null);
+    }catch{setError('Não foi possível vincular. Confira a conta ativa e as permissões.')}
+    finally{setSaving(false)}
+  }
+  return <>
+    <strong>Docentes da Gestão de Laboratórios</strong>
+    <input type="search" aria-label="Buscar docente" placeholder="Buscar por nome, e-mail ou área" value={search} onChange={e=>setSearch(e.target.value)}/>
+    <button type="button" disabled={saving||busy||status==='loading'} onClick={()=>{
+      choose('');setPending(null);setRows([]);setStatus('loading');refresh(n=>n+1)
+    }}>Atualizar lista</button>
+    <small role="status">{status==='loading'?'Consultando docentes ativos…':status==='failed'?
+      'Falha ao consultar Laboratórios. Use a lista do Tech Tools abaixo ou tente novamente.':
+      filtered.length+' de '+rows.length+' docentes ativos'}</small>
+    {filtered.length>0&&<div role="group" aria-label="Escolher docente para a unidade curricular"
+      style={{maxHeight:244,overflowY:'scroll',scrollbarColor:'#f58220 #242424',scrollbarGutter:'stable',minWidth:0}}>
+      {filtered.map(r=>{
+        const account=matchTeacher(r,accounts,rows),chosen=!!account&&account.id===selected;
+        return <button type="button" key={r.id} aria-pressed={chosen} disabled={busy||saving}
+          style={{display:'grid',width:'100%',textAlign:'left',marginBottom:5,background:chosen?'#f58220':'#20242b',color:chosen?'#111':'white',overflowWrap:'anywhere'}}
+          onClick={()=>{choose(account?.id||'');setPending(account?null:r);setError('')}}>
+          <strong>{chosen?'✓ ':''}{r.name}</strong><small>{[r.email,r.area].filter(Boolean).join(' · ')}</small>
+          {!account&&<small>Verificar vínculo com o Tech Tools</small>}
+        </button>
+      })}
+    </div>}
+    {pending&&<form key={pending.id} onSubmit={link}>
+      <strong>Vincular {pending.name} · {pending.email}</strong>
+      <small>Confirme a identidade antes de vincular. Se faltar a conta, cadastre ou ative em Gestão de docentes.</small>
+      <select required name="account" aria-label="Conta correspondente" defaultValue="">
+        <option value="">Escolha a conta ativa correspondente</option>
+        {active.filter(a=>!a.labTeacherId).map(a=><option key={a.id} value={a.id}>{a.nome} · {a.email||a.id}</option>)}
+      </select>
+      <button disabled={saving||busy||accounts.some(a=>a.labTeacherId===pending.id)}>Confirmar vínculo</button>
+      {error&&<span role="alert">{error}</span>}
+    </form>}
+    <label>Conta do Tech Tools<select disabled={saving||busy} value={selected} onChange={e=>{choose(e.target.value);setPending(null)}}>
+      <option value="">Selecione o docente</option>
+      {active.map(a=><option key={a.id} value={a.id}>{a.nome} · {a.email||a.id}</option>)}
+    </select></label>
+    {current&&<strong>Docente selecionado · {current.nome} · {current.email||current.id}</strong>}
+  </>
 }
