@@ -7,6 +7,44 @@ service cloud.firestore {
         get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.ativo == true &&
         get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.papel == 'admin';
     }
+    function activeTeacher() {
+      return request.auth != null && exists(/databases/$(database)/documents/docentes/$(request.auth.uid)) && get(/databases/$(database)/documents/docentes/$(request.auth.uid)).data.ativo == true;
+    }
+    function courseGrant(c) {
+      return activeTeacher() && exists(/databases/$(database)/documents/ped_grants/$(request.auth.uid + '_' + c)) && get(/databases/$(database)/documents/ped_grants/$(request.auth.uid + '_' + c)).data.enabled == true;
+    }
+    function moduleGrant(c,m) {
+      return courseGrant(c) && m in get(/databases/$(database)/documents/ped_grants/$(request.auth.uid + '_' + c)).data.modules;
+    }
+    match /ped_grants/{id} {
+      allow read: if isAdmin() || (activeTeacher() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+    match /ped_courses/{c} {
+      allow read: if isAdmin() || courseGrant(c);
+      allow write: if isAdmin();
+      match /classes/{t} {
+        allow read: if isAdmin() || courseGrant(c);
+        allow write: if isAdmin();
+      }
+      match /modules/{m}/items/{id} {
+        allow read: if isAdmin() || moduleGrant(c,m);
+        allow write: if isAdmin();
+      }
+      match /logs/{id} {
+        allow read: if isAdmin() || (courseGrant(c) && resource.data.uid == request.auth.uid);
+        allow create: if (isAdmin() || moduleGrant(c,request.resource.data.module))
+          && request.resource.data.keys().hasOnly(['uid','turma','module','status','note','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.module in ['praticas','materiais','planos','ferramentas','avaliacoes','evidencias','diario']
+          && request.resource.data.status in ['Iniciada','Em andamento','Concluída']
+          && request.resource.data.note is string && request.resource.data.note.size() <= 10000
+          && request.resource.data.turma is string
+          && exists(/databases/$(database)/documents/ped_courses/$(c)/classes/$(request.resource.data.turma))
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
     match /bancadas_docentes/{id} {
       allow read: if isAdmin() || (request.auth != null &&
         exists(/databases/$(database)/documents/docentes/$(request.auth.uid)) &&
