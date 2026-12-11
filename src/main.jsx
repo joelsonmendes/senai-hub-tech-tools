@@ -35,4 +35,15 @@ class ErrorBoundary extends React.Component {
   static getDerivedStateFromError(error){return {error}}
   render(){if(this.state.error)return <main style={{minHeight:'100vh',background:'#101115',color:'#fff',padding:'40px 20px',fontFamily:'Arial,sans-serif'}}><h1 style={{color:'#ff8135'}}>Não foi possível iniciar a plataforma</h1><p>A interface encontrou um erro de execução. Atualize a página. Se persistir, confira o console do navegador e a configuração do Firebase.</p><pre style={{whiteSpace:'pre-wrap',color:'#ffcfac'}}>{String(this.state.error.message)}</pre></main>;return this.props.children}
 }
-createRoot(document.getElementById('root')).render(<ErrorBoundary><App/></ErrorBoundary>);
+
+function PWAInstall(){
+ const [prompt,setPrompt]=useState(null);
+ const [installed,setInstalled]=useState(()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
+ const [help,setHelp]=useState(false);
+ useEffect(()=>{const onPrompt=e=>{e.preventDefault();setPrompt(e)};const onInstalled=()=>{setInstalled(true);setPrompt(null);setHelp(false)};window.addEventListener('beforeinstallprompt',onPrompt);window.addEventListener('appinstalled',onInstalled);if('serviceWorker' in navigator)navigator.serviceWorker.register('/firebase-messaging-sw.js').catch(console.warn);return()=>{window.removeEventListener('beforeinstallprompt',onPrompt);window.removeEventListener('appinstalled',onInstalled)}},[]);
+ async function install(){if(!prompt){setHelp(!help);return}try{await prompt.prompt();const result=await prompt.userChoice;if(result.outcome==='accepted')setHelp(false)}catch{setHelp(true)}finally{setPrompt(null)}}
+ if(installed)return null;
+ return <div style={{position:'fixed',bottom:'calc(76px + env(safe-area-inset-bottom, 0px))',right:16,zIndex:65}}>{help&&<section role="status" style={{background:'#101d30',color:'#fff',border:'1px solid #f97316',padding:16,borderRadius:12,width:'min(320px,calc(100vw - 32px))',marginBottom:8,boxShadow:'0 8px 24px #0005'}}><strong>Instalar TECH TOOLS</strong><p>Edge: menu ⋯ → Aplicativos → Instalar este site como aplicativo. Chrome: menu ⋮ → Transmitir, salvar e compartilhar → Instalar página como app. iPhone: Safari → Compartilhar → Adicionar à Tela de Início.</p><p>Se a opção não aparecer, abra a página diretamente no navegador, fora do modo privado, e verifique se o aplicativo já está instalado.</p><button className="reset" onClick={()=>setHelp(false)}>Fechar</button></section>}<button onClick={install} style={{display:'flex',alignItems:'center',gap:8,background:'#f97316',color:'#111827',fontWeight:700,border:0,borderRadius:12,padding:'12px 16px',cursor:'pointer',boxShadow:'0 4px 16px #0004'}}><Download size={19}/>Instalar aplicativo</button></div>
+}
+
+createRoot(document.getElementById('root')).render(<ErrorBoundary><App/><PWAInstall/></ErrorBoundary>);
