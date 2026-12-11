@@ -55,3 +55,83 @@
 .lab-showcase{display:grid;gap:16px;min-width:0}.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.lab-tile,.lab-grid figure,.lab-editor{margin:0;min-width:0;border:1px solid #a65b32;border-radius:14px;background:#111d2b;overflow:hidden}.lab-tile>div:not(.lab-placeholder),.lab-grid figcaption,.lab-editor{padding:16px}.lab-tile img,.lab-grid figure img,.lab-placeholder{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.lab-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#ff9a48;background:#202b39}.lab-tile h3{margin:0}.lab-tile button{margin-top:10px;min-height:44px;width:100%;justify-content:center}.lab-editor fieldset{min-width:0;margin:0;border:1px solid #765137;border-radius:10px;padding:12px}.lab-photo-editor{display:grid;gap:10px;padding:12px 0;border-bottom:1px solid #765137}.lab-photo-editor img{width:100%;max-height:240px;object-fit:contain}.lab-editor button{min-height:44px}.lab-editor input[type=file]{max-width:100%}.lab-detail{min-width:0;overflow-wrap:anywhere}.lab-detail li{margin:8px 0}.lab-tile p{overflow-wrap:anywhere}@media(max-width:700px){.lab-grid{grid-template-columns:minmax(0,1fr)}.lab-editor input,.lab-editor textarea{font-size:16px}.lab-editor .form-actions{flex-wrap:wrap}.lab-editor .form-actions button{flex:1 1 130px}.lab-editor .primary{width:100%;justify-content:center}}
 
 .analytics-consent{padding:12px;border:1px solid #536174;border-radius:12px;margin-bottom:12px}.analytics-consent button,.analytics-controls button,.analytics-controls select{min-height:44px;padding:8px 12px;margin:4px;border:1px solid #f58220;border-radius:8px;background:#142131;color:white}.analytics-dashboard{display:grid;gap:18px;color:#e7edf5;min-width:0}.analytics-controls{display:flex;flex-wrap:wrap;align-items:center}.analytics-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}.analytics-kpis article{padding:16px;border:1px solid #a65b32;background:#142131;border-radius:12px;display:grid;gap:8px}.analytics-kpis strong{font-size:2rem;color:#ff9b48}.analytics-bars{display:grid;gap:10px}.analytics-bars>div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(60px,1fr) auto;gap:8px;align-items:center}.analytics-bars meter{width:100%;accent-color:#f58220}.analytics-dashboard table{width:100%;border-collapse:collapse;overflow-wrap:anywhere}.analytics-dashboard th,.analytics-dashboard td{padding:8px;border-bottom:1px solid #536174;text-align:left}.analytics-dashboard footer{font-size:12px;color:#aab9ca}@media print{@page{size:A4;margin:15mm}body:has(.analytics-dashboard) *{visibility:hidden}body:has(.analytics-dashboard) .analytics-dashboard,body:has(.analytics-dashboard) .analytics-dashboard *{visibility:visible;color:#152235!important;background:white!important}body:has(.analytics-dashboard) .analytics-dashboard{position:absolute;top:0;left:0;width:100%;display:block}body:has(.analytics-dashboard) .analytics-controls,body:has(.analytics-dashboard) .analytics-controls *{display:none!important}.analytics-kpis article,.analytics-bars>div,tr{break-inside:avoid}.analytics-dashboard h3{margin-top:20px}}
+
+/* V26 — Education Experience */
+.experience-v26 .top{height:auto;min-height:90px;flex-wrap:wrap}
+.experience-v26 .top-actions{flex:1 1 340px;justify-content:flex-end}
+.experience-v26 .hero{border-radius:16px;min-height:240px}
+.experience-v26 .category-grid{display:flex;overflow-x:auto;gap:8px;padding:4px 2px 12px;scrollbar-width:thin;scrollbar-color:#f58220 #202a35}
+.experience-v26 .category{--accent:#ff812b;flex:0 0 auto;min-height:44px;max-width:240px;flex-direction:row;padding:10px 14px;font-size:13px;text-align:left;transform:none}
+.experience-v26 .category-icon{width:24px;height:24px;filter:none}.experience-v26 .category-icon svg{width:22px;height:22px}
+.experience-v26 .tool-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.experience-v26 .tool{align-items:stretch;text-align:left;padding:16px;min-height:190px;box-shadow:none;background:linear-gradient(145deg,#182432,#101720);border:1px solid #62452f}
+.experience-v26 .tool-header{justify-content:flex-start;gap:10px}.experience-v26 .tool-header h3{flex:1;overflow-wrap:anywhere;font-size:15px;line-height:1.35}
+.experience-v26 .tool p{font-size:13px;line-height:1.55}.experience-v26 .tool-category{font-size:12px}
+.experience-v26 .access{min-height:44px;border-radius:9px}.experience-v26 .carousel-arrow,.experience-v26 .dots{display:none}
+.favorite-v26{flex:0 0 44px;min-height:44px;display:grid;place-items:center;background:transparent;color:#ff9b48;border:1px solid #62452f;border-radius:10px}
+.catalog-search{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #9b653d;border-radius:10px;color:#ff9b48;background:#111b27}
+.catalog-search input{flex:1;min-width:0;background:transparent;border:0;color:inherit;font-size:16px;outline-offset:4px}
+.course-v26{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:16px 0}
+.course-v26 button{display:grid;gap:12px;text-align:left;padding:20px;min-height:145px;background:#172432;color:#f4f6fa;border:1px solid #765137;border-radius:14px}
+.course-v26 small{color:#c0cbd8}.mobile-v26{display:none}
+.trail-v26{display:grid;gap:12px;margin:16px 0}.trail-v26 progress{width:100%;accent-color:#f58220;height:12px}.trail-v26 label{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #536174;border-radius:9px;line-height:1.5}.trail-v26 input{width:20px;height:20px;flex-shrink:0;accent-color:#f58220}
+.experience-v26 .lab-tile{border-radius:16px;box-shadow:0 8px 20px #0002}.experience-v26 .lab-tile img{aspect-ratio:16/10}
+.experience-v26.theme-light{background:#edf1f6;color:#162235}
+.theme-light .page .top,.theme-light .page .section-page,.theme-light .page .tool,.theme-light .page .category,.theme-light .page .rail-panel,.theme-light .course-v26 button,.theme-light .catalog-search,.theme-light .page .search{background:#fff;color:#162235;border-color:#a9b4c1}
+.theme-light .page .tool p,.theme-light .page .section-page p,.theme-light .page .tool-category,.theme-light .course-v26 small,.theme-light .page .search input,.theme-light .top-brand small{color:#34465a}
+.theme-light .hero{color:#fff}.theme-light .hero .hero-text{color:#fff}.theme-light .reset{color:#a6460b}.theme-light .category.selected{border-color:#d35c12;background:#fff2e5}.theme-light .page footer{color:#475569}
+.theme-light .lab-tile,.theme-light .lab-editor,.theme-light .bench-library,.theme-light .analytics-dashboard{color:#e7edf5}.theme-light .lab-tile p,.theme-light .lab-editor p,.theme-light .bench-library p,.theme-light .analytics-dashboard p{color:#c7d0d9}
+@media(max-width:950px){.experience-v26 .page{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.mobile-v26{position:fixed;bottom:0;left:0;right:0;z-index:19;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#101923;border-top:1px solid #a65b32}.mobile-v26 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;font-size:11px;background:transparent;border:0;color:#c6d1df}.mobile-v26 button[aria-current=page]{color:#ff9b48;font-weight:700}.theme-light .mobile-v26{background:#fff}.theme-light .mobile-v26 button{color:#34465a}.theme-light .mobile-v26 button[aria-current=page]{color:#a6460b}.experience-v26 .top-actions{justify-content:flex-start}.experience-v26 .sidebar{overflow-y:auto}}
+@media(max-width:700px){.experience-v26 .content{padding:12px}.experience-v26 .tool-grid{grid-template-columns:1fr}.experience-v26 .hero{height:auto;min-height:250px}.experience-v26 .hero-text{padding:24px 12px}.experience-v26 .course-v26{grid-template-columns:repeat(2,minmax(0,1fr))}.experience-v26 .course-v26 button{padding:14px;overflow-wrap:anywhere}.experience-v26 .top-actions .search input{font-size:16px}.experience-v26 .section-heading{gap:8px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.experience-v26 *{scroll-behavior:auto!important;transition:none!important}}
+
+/* V26.2 — catálogo: hierarquia, leitura e dimensões responsivas */
+.experience-v26 .tool-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));align-items:stretch;gap:16px}
+.experience-v26 .tool-grid>.tool{position:relative;display:flex;flex-direction:column;min-width:0;min-height:278px;padding:16px;border:2px solid #f5822040;border-radius:16px;box-shadow:0 0 12px #f5822010;transition:border-color .2s,box-shadow .2s}
+.experience-v26 .tool-grid>.tool:hover{border-color:#f5822080;box-shadow:0 0 15px #f5822020}
+.experience-v26 .tool-grid .tool-header{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:80px auto;align-items:start;gap:10px;min-width:0}
+.experience-v26 .tool-grid .tool-header>span{grid-column:1;grid-row:1;justify-self:start}
+.experience-v26 .tool-grid .tool-header>h3{grid-column:1/-1;grid-row:2;min-width:0;font-size:15px;line-height:1.4;overflow-wrap:break-word;word-break:normal;hyphens:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:42px}
+.experience-v26 .tool-grid .favorite-v26{grid-column:2;grid-row:1;justify-self:end;align-self:start;width:44px;height:44px}
+.experience-v26 .tool-grid>.tool>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none;line-height:1.5;font-size:13px;min-height:58.5px;margin:10px 0 14px;overflow-wrap:break-word;word-break:normal}
+.experience-v26 .tool-grid .tool-category{margin-top:auto;line-height:1.4;overflow-wrap:break-word}
+.experience-v26 .tool-grid .access{width:100%;min-width:0;min-height:44px}
+.experience-v26 .tool-grid .favorite-v26:focus-visible,.experience-v26 .tool-grid .access:focus-visible{outline:2px solid #f58220;outline-offset:3px}
+.experience-v26.theme-light .tool-grid>.tool{border-color:#e6bc99;box-shadow:0 2px 8px #8b4a1610}
+@media(max-width:700px){.experience-v26 .tool-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}.experience-v26 .tool-grid>.tool{min-height:0}}
+@media(prefers-reduced-motion:reduce){.experience-v26 .tool-grid>.tool{transition:none}}
+
+/* V26.3 — semantic light theme, including administrative surfaces */
+.experience-v26{color-scheme:dark;--ui-text:#f1f5f9;--ui-muted:#b8c5d4;--ui-surface:#142131;--ui-border:#536174;--ui-accent:#ffad65}
+.experience-v26.theme-light{color-scheme:light;--ui-text:#162235;--ui-muted:#475569;--ui-surface:#fff;--ui-border:#a9b4c1;--ui-accent:#a6460b;color:var(--ui-text)}
+.theme-light .sidebar,.theme-light .modal,.theme-light .modal-title,.theme-light .lab-tile,.theme-light .lab-grid figure,.theme-light .lab-editor,.theme-light .bench-card,.theme-light .bench-library .editor .editor,.theme-light .analytics-kpis article,.theme-light .catalog-search,.theme-light .section-empty,.theme-light .empty{background:var(--ui-surface);color:var(--ui-text);border-color:var(--ui-border)}
+.theme-light .sidebar nav button,.theme-light .side-bottom,.theme-light .lab-tile p,.theme-light .lab-editor p,.theme-light .bench-library,.theme-light .bench-library p,.theme-light .analytics-dashboard,.theme-light .analytics-dashboard p,.theme-light .analytics-dashboard footer,.theme-light .admin-list small,.theme-light .qr-config p,.theme-light .icon-hint,.theme-light .news p{color:var(--ui-muted)}
+.theme-light .sidebar nav button.active,.theme-light .sidebar nav button:hover{background:#fff0e2;color:#923b08;border-color:#d97932}
+.theme-light .modal input:not([type=checkbox]),.theme-light .modal textarea,.theme-light .modal select,.theme-light .editor input:not([type=checkbox]),.theme-light .editor textarea,.theme-light .editor select,.theme-light .bench-library input:not([type=checkbox]),.theme-light .bench-library select,.theme-light .bench-library textarea,.theme-light .analytics-controls select{background:#fff;color:var(--ui-text);border-color:#8795a6}
+.theme-light input::placeholder,.theme-light textarea::placeholder{color:#64748b;opacity:1}
+.theme-light .admin-button,.theme-light .menu-toggle,.theme-light .modal-title button,.theme-light .admin-list button,.theme-light .form-actions button:not(.primary),.theme-light .qr-config button,.theme-light .bench-library button:not(.primary),.theme-light .analytics-consent button,.theme-light .analytics-controls button{background:#f8fafc;color:var(--ui-text);border-color:var(--ui-border)}
+.theme-light .feedback,.theme-light .bench-library h3,.theme-light .analytics-kpis strong,.theme-light .favorite-v26,.theme-light .news h2 span,.theme-light .top-brand em,.theme-light .brand .orange,.theme-light .slashes,.theme-light .qr-panel>button{color:var(--ui-accent)}
+.theme-light .warning{background:#fff4e6;color:#78350f;border-color:#d9a36f}
+.theme-light .lab-placeholder{background:#e7edf4;color:#475569}
+.theme-light .hero,.theme-light .hero h1,.theme-light .hero-links{color:#fff}
+.theme-light .hero h1 span,.theme-light .hero .eyebrow{color:#ffad65}
+.theme-light .access,.theme-light .primary,.theme-light .upload,.theme-light .hero-cta{color:#111}
+.theme-light .section-page .tool[style*="gradient"]{background:#fff!important;color:var(--ui-text)}
+
+/* V26.4 — marca legível na barra lateral escura em ambos os temas */
+.experience-v26.theme-light .sidebar{background:linear-gradient(180deg,#0b1016,#080a0f);color:#f8fafc;border-color:#623216;color-scheme:dark}
+.experience-v26 .sidebar .brand{color:#f8fafc}
+.experience-v26 .sidebar .brand .orange{color:#ff9b48}
+.experience-v26 .sidebar .brand small{color:#cbd5e1}
+.experience-v26.theme-light .sidebar nav button{color:#e3e7ed}
+.experience-v26.theme-light .sidebar nav button.active,.experience-v26.theme-light .sidebar nav button:hover{background:linear-gradient(90deg,#ff9b48,#f58220);color:#111827;border-color:#ffa34d}
+.experience-v26.theme-light .sidebar .side-bottom{color:#cbd5e1}
+.experience-v26.theme-light .top-brand{color:#162235}
+.experience-v26.theme-light .top-brand em{color:#a6460b}
+.experience-v26.theme-light .bench-library>input{background:#fff;color:#162235;border:1px solid #8795a6}
+
+/* V26.5 — contenção dos ícones técnicos */
+.experience-v26 .tool-grid .tool-header{grid-template-rows:64px auto;row-gap:12px}
+.experience-v26 .tool-grid .tool-header>span{width:64px!important;height:64px!important;min-width:0;min-height:0;max-width:64px;max-height:64px;overflow:hidden;display:grid;place-items:center}
+.experience-v26 .tool-grid .tool-header>span>img,.experience-v26 .tool-grid .tool-header>span>svg{display:block;width:100%;height:100%;max-width:64px;max-height:64px;min-width:0;min-height:0;object-fit:contain}
+.experience-v26 .tool-grid .tool-header>h3{align-self:start;margin:0}
