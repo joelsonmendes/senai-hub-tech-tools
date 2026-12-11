@@ -28,8 +28,12 @@ service cloud.firestore {
         allow write: if isAdmin();
       }
       match /modules/{m}/items/{id} {
-        allow read: if isAdmin() || moduleGrant(c,m);
+        allow read: if isAdmin() || (moduleGrant(c,m) && resource.data.published == true);
         allow write: if isAdmin();
+        match /revisions/{revision} {
+          allow read, create: if isAdmin();
+          allow update, delete: if false;
+        }
       }
       match /logs/{id} {
         allow read: if isAdmin() || (courseGrant(c) && resource.data.uid == request.auth.uid);
