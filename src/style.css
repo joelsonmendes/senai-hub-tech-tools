@@ -117,3 +117,15 @@
 .theme-light .hero h1 span,.theme-light .hero .eyebrow{color:#ffad65}
 .theme-light .access,.theme-light .primary,.theme-light .upload,.theme-light .hero-cta{color:#111}
 .theme-light .section-page .tool[style*="gradient"]{background:#fff!important;color:var(--ui-text)}
+
+/* V26.4 — marca legível na barra lateral escura em ambos os temas */
+.experience-v26.theme-light .sidebar{background:linear-gradient(180deg,#0b1016,#080a0f);color:#f8fafc;border-color:#623216;color-scheme:dark}
+.experience-v26 .sidebar .brand{color:#f8fafc}
+.experience-v26 .sidebar .brand .orange{color:#ff9b48}
+.experience-v26 .sidebar .brand small{color:#cbd5e1}
+.experience-v26.theme-light .sidebar nav button{color:#e3e7ed}
+.experience-v26.theme-light .sidebar nav button.active,.experience-v26.theme-light .sidebar nav button:hover{background:linear-gradient(90deg,#ff9b48,#f58220);color:#111827;border-color:#ffa34d}
+.experience-v26.theme-light .sidebar .side-bottom{color:#cbd5e1}
+.experience-v26.theme-light .top-brand{color:#162235}
+.experience-v26.theme-light .top-brand em{color:#a6460b}
+.experience-v26.theme-light .bench-library>input{background:#fff;color:#162235;border:1px solid #8795a6}
