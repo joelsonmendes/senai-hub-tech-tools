@@ -17,16 +17,61 @@ useEffect(()=>{I([]);if(!course||!module||!allowed(module))return;return listen(
 async function run(fn){F(true);S('');try{await fn();S('Registro salvo.');N('');B('');V('')}catch(e){S(e.message)}finally{F(false)}}
 const selected=available.find(c=>c.id===course);
 const safeLink=v=>{try{return new URL(v).protocol==='https:'}catch{return false}};
-return <section className="pedagogy"><h2>Ambiente Pedagógico</h2><p>Gestão integrada de cursos, práticas e execução docente.</p>{isAdmin&&<div className="ped-panel"><h3>Gestão Pedagógica</h3><button disabled={busy} onClick={()=>run(async()=>{for(const [i,n] of defaults.entries())await setDoc(doc(db,'ped_courses','energia-'+i),{name:n},{merge:true})})}>Cadastrar cursos padrão</button><form onSubmit={e=>{e.preventDefault();run(()=>addDoc(collection(db,'ped_courses'),{name:name.trim()}))}}><label>Novo curso<input required value={name} onChange={e=>N(e.target.value)}/></label><button disabled={busy}>Cadastrar curso</button></form></div>}
-<label>Curso<select value={course} onChange={e=>{Q(e.target.value);H('');M('');N('');B('');V('');J(null);W('1.0');O('');P(true)}}><option value="">Selecione um curso</option>{available.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-{!available.length&&!isAdmin&&<p>Nenhum curso habilitado pela coordenação.</p>}
-{selected&&<><h3 className="ped-title">{selected.name}</h3>{isAdmin&&<div className="ped-panel"><h3>Permissões individuais</h3><TeacherDirectory accounts={teachers} selected={teacher} choose={H} busy={busy}/>{teacher&&<><button disabled={busy} onClick={()=>run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{uid:teacher,courseId:course,courseName:selected.name,enabled:!grant?.enabled,modules:grant?.modules||[],classes:grant?.classes||[]},{merge:true}))}>{grant?.enabled?'Bloquear curso':'Habilitar curso'}</button>{modules.map(([k,t])=><label key={k}><input type="checkbox" disabled={busy||!grant?.enabled} checked={!!grant?.modules?.includes(k)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{...grant,modules:checked?[...new Set([...(grant.modules||[]),k])]:grant.modules.filter(x=>x!==k)},{merge:true}))}}/>{t}</label>)}</>}</div>}
-<Units key={JSON.stringify([course,user.uid,isAdmin,teacher])} course={course} admin={isAdmin} teacher={teacher} grant={grant}/><div className="ped-panel"><h3>Turmas</h3>{isAdmin&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>addDoc(collection(db,'ped_courses',course,'classes'),{name:String(f.get('turma')).trim(),docentes:[]}));e.currentTarget.reset()}}><input name="turma" placeholder="Nome da turma" required/><button disabled={busy}>Cadastrar turma</button></form>}{isAdmin&&teacher&&classes.map(c=><label key={c.id}><input type="checkbox" disabled={busy} checked={(c.docentes||[]).includes(teacher)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_courses',course,'classes',c.id),{docentes:checked?[...new Set([...(c.docentes||[]),teacher])]:(c.docentes||[]).filter(x=>x!==teacher)},{merge:true}))}}/>Autorizar {c.name} para o docente selecionado</label>)}<select aria-label="Turma" value={turma} onChange={e=>U(e.target.value)}><option value="">Selecione a turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-<div className="ped-grid">{modules.filter(([k])=>allowed(k)).map(([k,t,d,Icon])=><button key={k} className={'ped-module '+(module===k?'selected':'')} onClick={()=>{M(k);N('');B('');V('');J(null);W('1.0');O('');P(true)}}><Icon/><span><strong>{t}</strong><small>{d}</small></span><ChevronRight/></button>)}</div>
-{module&&allowed(module)&&<div className="ped-panel"><h3>{modules.find(m=>m[0]===module)?.[1]}</h3>{items.map(x=><article key={x.id}><strong>{x.title}</strong><p>Versão {x.version||'1.0'} · {x.owner||'Responsável não informado'} · {x.updatedAt?.toDate().toLocaleDateString('pt-BR')||'Sem data'} {isAdmin&&(x.published?' · Publicado':' · Bloqueado')}</p>{isAdmin&&<button type="button" onClick={()=>{J(x.id);N(x.title);B(x.body||'');V(x.url||'');W(x.version||'1.0');O(x.owner||'');P(x.published===true)}}>Editar / revisar</button>}<p style={{whiteSpace:'pre-wrap'}}>{x.body}</p>{safeLink(x.url)&&<a href={x.url} target="_blank" rel="noreferrer">Abrir material</a>}</article>)}{isAdmin&&<form onSubmit={e=>{e.preventDefault();run(async()=>{const base=collection(db,'ped_courses',course,'modules',module,'items');const data={title:name.trim(),body,url,version:version.trim(),owner:owner.trim(),published,updatedAt:serverTimestamp(),updatedBy:user.uid};if(editing){const target=doc(base,editing);await runTransaction(db,async tx=>{const previous=await tx.get(target);if(!previous.exists())throw Error('Material não encontrado');tx.set(doc(collection(target,'revisions')),{...previous.data(),archivedAt:serverTimestamp()});tx.update(target,data)})}else await addDoc(base,{...data,createdAt:serverTimestamp()});J(null);W('1.0');O('');P(true)})}}><label>Título<input required value={name} onChange={e=>N(e.target.value)}/></label><label>Conteúdo<textarea value={body} onChange={e=>B(e.target.value)}/></label><label>Link HTTPS<input type="url" value={url} onChange={e=>V(e.target.value)}/></label><label>Versão<input required value={version} onChange={e=>W(e.target.value)}/></label><label>Responsável pelo material<input required value={owner} onChange={e=>O(e.target.value)}/></label><label><input type="checkbox" checked={published} onChange={e=>P(e.target.checked)}/>Material habilitado</label><button disabled={busy||!!url&&!safeLink(url)}>{editing?'Salvar revisão':'Cadastrar material'}</button>{editing&&<button type="button" onClick={()=>{J(null);N('');B('');V('');W('1.0');O('');P(true)}}>Cancelar edição</button>}</form>}
-{turma&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>addDoc(collection(db,'ped_courses',course,'logs'),{uid:user.uid,turma,module,status:String(f.get('status')),note:String(f.get('note')),createdAt:serverTimestamp()}));e.currentTarget.reset()}}><h4>Registrar execução</h4><select name="status"><option>Iniciada</option><option>Em andamento</option><option>Concluída</option></select><textarea name="note" required placeholder="Descrição da atividade ou link autorizado da evidência"/><button disabled={busy}>Registrar</button></form>}</div>}
-<div className="ped-panel"><h3>{isAdmin?'Acompanhamento pedagógico':'Meus registros'}</h3>{logs.filter(l=>!turma||l.turma===turma).map(l=><article key={l.id}><strong>{l.status} · {modules.find(m=>m[0]===l.module)?.[1]}</strong><p>{l.note}</p><small>{classes.find(c=>c.id===l.turma)?.name} · {isAdmin?(teachers.find(t=>t.id===l.uid)?.nome||l.uid):''} · {l.createdAt?.toDate().toLocaleString('pt-BR')}</small></article>)}</div></>}{msg&&<p role="status">{msg}</p>}</section>}
 
+const [tab,show]=useState('units'),[adding,toggle]=useState(false);
+const teacherInfo=teachers.find(t=>t.id===teacher);
+const pages=[['units','Unidades e materiais',BookOpen],...(isAdmin?[['access','Docentes e turmas',ClipboardList]]:[]),['general','Materiais gerais',Presentation],['logs','Acompanhamento',ChartColumn]];
+function pick(id){Q(id);H('');M('');N('');B('');V('');J(null);W('1.0');O('');P(true);U('');S('');show('units');toggle(false)}
+return <section className="pedagogy p30">
+<style>{`
+.p30,.p30 *{box-sizing:border-box;min-width:0}
+.p30 [hidden]{display:none!important}
+.p30 .line,.p30 .actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.p30 h2,.p30 h3,.p30 p{margin:0;text-align:left}
+.p30 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}
+.p30 button,.p30 .ped-panel button{width:fit-content;max-width:100%;padding:10px 16px;border:1px solid #ef8c38;border-radius:9px;background:#ff922f;color:#141923;font:inherit;font-weight:650;cursor:pointer}
+.p30 button:disabled{opacity:.55;cursor:default}
+.p30 .tabs button,.p30 button.soft{display:flex;align-items:center;gap:8px;color:#dbe5ef;border:1px solid #394655;background:#182230}
+.p30 .tabs button{width:100%;justify-content:center;font-size:14px}
+.p30 .tabs button[aria-pressed=true]{background:#38271c;color:#ffa95e;border-color:#ff922f}
+.p30 .ped-panel,.p30 details{border:1px solid #334154;background:#101822;border-radius:12px;padding:14px;gap:12px}
+.p30 summary{color:#ffab62;cursor:pointer;font-weight:650}
+.p30 details[open]>summary{margin-bottom:14px}
+.p30 label{display:grid;gap:6px;font-size:14px}
+.p30 label:has(input[type=checkbox]){min-height:36px;cursor:pointer}
+.p30 input[type=checkbox]{accent-color:#ff942e;width:18px;height:18px}
+.p30 .ped-grid button{width:100%;color:#eaf2fd;background:#182230;border-color:#405064;text-align:left}
+.p30 .ped-grid .selected{border-color:#ff922f}
+.p30 small,.p30 p{color:#bac9da;font-size:14px;line-height:1.5}
+.p30 .line strong,.p30 article{overflow-wrap:anywhere}
+.p30 button:focus-visible,.p30 summary:focus-visible{outline:2px solid #6ee7ff;outline-offset:3px}
+@media(max-width:600px){.pedagogy.p30{padding:10px}.p30 .tabs{grid-template-columns:1fr 1fr}.p30 .tabs button{font-size:13px;padding:10px 4px}.p30 .tabs svg{display:none}.p30 .ped-panel{padding:10px}}
+`}</style>
+<div className="line"><h2>{isAdmin?'Gestão pedagógica':'Meus cursos'}</h2>
+{isAdmin&&<button className="soft" aria-expanded={adding} onClick={()=>toggle(!adding)}>{adding?'Cancelar':'+ Novo curso'}</button>}</div>
+{adding&&isAdmin&&<div className="ped-panel"><form onSubmit={e=>{
+ e.preventDefault();const title=e.currentTarget.elements.courseName.value.trim();
+ if(!title||available.some(c=>normalizeSearch(c.name)===normalizeSearch(title)))return S('Informe um nome de curso diferente.');
+ F(true);addDoc(collection(db,'ped_courses'),{name:title}).then(ref=>pick(ref.id)).catch(e=>S(e.message)).finally(()=>F(false))
+}}><label>Nome do curso<input required name="courseName"/></label><button disabled={busy}>Criar curso</button></form>
+<button className="soft" disabled={busy} onClick={()=>run(async()=>{for(const [i,n] of defaults.entries())if(!courses.some(c=>c.id==='energia-'+i||normalizeSearch(c.name)===normalizeSearch(n)))await setDoc(doc(db,'ped_courses','energia-'+i),{name:n},{merge:true});toggle(false)})}>Adicionar cursos padrão ausentes</button></div>}
+<label>Curso<select disabled={busy} value={course} onChange={e=>pick(e.target.value)}><option value="">Selecione um curso</option>{[...available].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+{!selected&&<p>{available.length?'Escolha o curso para acessar as unidades e os materiais.':isAdmin?'Use “Novo curso” para cadastrar ou importar cursos padrão.':'Nenhum curso habilitado pela coordenação.'}</p>}
+{msg&&<p role="status">{msg}</p>}
+{selected&&<>
+<div className="tabs" role="group" aria-label="Área do curso">{pages.map(([id,title,Icon])=><button key={id} aria-pressed={id===tab} onClick={()=>{show(id);S('')}}><Icon size={18}/>{title}</button>)}</div>
+{isAdmin&&tab==='access'&&<div className="ped-panel">
+{teacherInfo?<div className="line"><strong>{teacherInfo.nome} · {teacherInfo.email||teacherInfo.id}</strong><button className="soft" disabled={busy} onClick={()=>H('')}>Trocar docente</button></div>:<TeacherDirectory accounts={teachers} selected={teacher} choose={H} busy={busy}/>}
+{teacher&&<><button disabled={busy} onClick={()=>run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{uid:teacher,courseId:course,courseName:selected.name,enabled:!grant?.enabled,modules:grant?.modules||[],classes:grant?.classes||[]},{merge:true}))}>{grant?.enabled?'Bloquear curso':'Habilitar curso'}</button><details><summary>Permissões de materiais gerais</summary>{modules.map(([k,t])=><label key={k}><input type="checkbox" disabled={busy||!grant?.enabled} checked={!!grant?.modules?.includes(k)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_grants',teacher+'_'+course),{...grant,modules:checked?[...new Set([...(grant.modules||[]),k])]:grant.modules.filter(x=>x!==k)},{merge:true}))}}/>{t}</label>)}</details></>}</div>}
+<div hidden={tab!=='units'&&tab!=='access'}><Units access={tab==="access"} key={JSON.stringify([course,user.uid,isAdmin,teacher])} course={course} admin={isAdmin} teacher={teacher} grant={grant}/></div>
+{tab==='access'&&isAdmin&&<div className="ped-panel"><h3>Turmas</h3>{isAdmin&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>addDoc(collection(db,'ped_courses',course,'classes'),{name:String(f.get('turma')).trim(),docentes:[]}));e.currentTarget.reset()}}><input name="turma" placeholder="Nome da turma" required/><button disabled={busy}>Cadastrar turma</button></form>}{isAdmin&&teacher&&classes.map(c=><label key={c.id}><input type="checkbox" disabled={busy} checked={(c.docentes||[]).includes(teacher)} onChange={e=>{const checked=e.target.checked;run(()=>setDoc(doc(db,'ped_courses',course,'classes',c.id),{docentes:checked?[...new Set([...(c.docentes||[]),teacher])]:(c.docentes||[]).filter(x=>x!==teacher)},{merge:true}))}}/>{c.name}</label>)}</div>}
+<div hidden={tab!=='general'} className="ped-panel"><h3>Materiais do curso</h3><p>Conteúdos compartilhados por módulo. Para materiais específicos, use Unidades e materiais.</p>
+{!modules.some(([k])=>allowed(k))&&<p>Nenhum módulo geral liberado.</p>}
+<label>Turma para registrar a execução <select aria-label="Turma" value={turma} onChange={e=>U(e.target.value)}><option value="">Selecione a turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><div className="ped-grid">{modules.filter(([k])=>allowed(k)).map(([k,t,d,Icon])=><button key={k} className={'ped-module '+(module===k?'selected':'')} onClick={()=>{M(k);N('');B('');V('');J(null);W('1.0');O('');P(true)}}><Icon/><span><strong>{t}</strong><small>{d}</small></span><ChevronRight/></button>)}</div>
+{module&&allowed(module)&&<div className="ped-panel"><h3>{modules.find(m=>m[0]===module)?.[1]}</h3>{items.map(x=><article key={x.id}><strong>{x.title}</strong><p>Versão {x.version||'1.0'} · {x.owner||'Responsável não informado'} · {x.updatedAt?.toDate().toLocaleDateString('pt-BR')||'Sem data'} {isAdmin&&(x.published?' · Publicado':' · Bloqueado')}</p>{isAdmin&&<button type="button" onClick={()=>{J(x.id);N(x.title);B(x.body||'');V(x.url||'');W(x.version||'1.0');O(x.owner||'');P(x.published===true)}}>Editar / revisar</button>}<p style={{whiteSpace:'pre-wrap'}}>{x.body}</p>{safeLink(x.url)&&<a href={x.url} target="_blank" rel="noreferrer">Abrir material</a>}</article>)}{isAdmin&&<form onSubmit={e=>{e.preventDefault();run(async()=>{const base=collection(db,'ped_courses',course,'modules',module,'items');const data={title:name.trim(),body,url,version:version.trim(),owner:owner.trim(),published,updatedAt:serverTimestamp(),updatedBy:user.uid};if(editing){const target=doc(base,editing);await runTransaction(db,async tx=>{const previous=await tx.get(target);if(!previous.exists())throw Error('Material não encontrado');tx.set(doc(collection(target,'revisions')),{...previous.data(),archivedAt:serverTimestamp()});tx.update(target,data)})}else await addDoc(base,{...data,createdAt:serverTimestamp()});J(null);W('1.0');O('');P(true)})}}><label>Título<input required value={name} onChange={e=>N(e.target.value)}/></label><label>Conteúdo<textarea value={body} onChange={e=>B(e.target.value)}/></label><label>Link HTTPS<input type="url" value={url} onChange={e=>V(e.target.value)}/></label><label>Versão<input required value={version} onChange={e=>W(e.target.value)}/></label><label>Responsável pelo material<input required value={owner} onChange={e=>O(e.target.value)}/></label><label><input type="checkbox" checked={published} onChange={e=>P(e.target.checked)}/>Material habilitado</label><button disabled={busy||!!url&&!safeLink(url)}>{editing?'Salvar revisão':'Cadastrar material'}</button>{editing&&<button type="button" onClick={()=>{J(null);N('');B('');V('');W('1.0');O('');P(true)}}>Cancelar edição</button>}</form>}
+{turma&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>addDoc(collection(db,'ped_courses',course,'logs'),{uid:user.uid,turma,module,status:String(f.get('status')),note:String(f.get('note')),createdAt:serverTimestamp()}));e.currentTarget.reset()}}><h4>Registrar execução</h4><select name="status"><option>Iniciada</option><option>Em andamento</option><option>Concluída</option></select><textarea name="note" required placeholder="Descrição da atividade ou link autorizado da evidência"/><button disabled={busy}>Registrar</button></form>}</div>}</div>
+{tab==='logs'&&<><label>Filtrar por turma <select aria-label="Turma" value={turma} onChange={e=>U(e.target.value)}><option value="">Todas as turmas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>{!logs.some(l=>!turma||l.turma===turma)&&<p>Nenhum registro para esta seleção.</p>}<div className="ped-panel"><h3>{isAdmin?'Acompanhamento pedagógico':'Meus registros'}</h3>{logs.filter(l=>!turma||l.turma===turma).map(l=><article key={l.id}><strong>{l.status} · {modules.find(m=>m[0]===l.module)?.[1]}</strong><p>{l.note}</p><small>{classes.find(c=>c.id===l.turma)?.name} · {isAdmin?(teachers.find(t=>t.id===l.uid)?.nome||l.uid):''} · {l.createdAt?.toDate().toLocaleString('pt-BR')}</small></article>)}</div></>}
+</>}</section>}
 const categories=['Caderno de práticas','Plano de trabalho','Plano de aula','Apresentações das aulas','Atividades','Instrumentos de avaliação','Ferramentas digitais','Material complementar','Evidências','Diário de execução','Outros'];
 function validUrl(value){
   try {
@@ -34,7 +79,7 @@ function validUrl(value){
     return url.protocol==='https:' && !url.username && !url.password;
   } catch { return false }
 }
-function Units({course,admin,teacher,grant}){
+function Units({access,course,admin,teacher,grant}){
   const [catalog,setCatalog]=useState([]),[selected,select]=useState('');
   const [error,report]=useState(''),[busy,lock]=useState(false);
   const folder=id=>collection(db,'ped_courses',course,'modules',id,'items');
@@ -69,27 +114,28 @@ function Units({course,admin,teacher,grant}){
     }));
   }
   return <section className="ped-panel">
-    <h3>Unidades curriculares</h3>
+    <h3>{access?"Unidades autorizadas":"Unidades curriculares"}</h3>
     {admin&&<>
-      <form onSubmit={create}>
+      {!access&&<details open={!units.length}><summary>+ Nova unidade curricular</summary><form onSubmit={create}>
         <label>Nova unidade curricular<input required name="unit" maxLength={150} placeholder="Ex. Comandos elétricos"/></label>
         <button disabled={busy}>Cadastrar UC</button>
-      </form>
-      <p>{!teacher?'Selecione o docente em Permissões individuais para liberar as UCs.':
+      </form></details>}
+      {access&&<><p>{!teacher?'Escolha um docente acima para liberar as unidades.':
         !grant?.enabled?'Habilite o curso para este docente antes de liberar as UCs.':'Marque as UCs que o docente selecionado vai ministrar.'}</p>
       {teacher&&grant?.enabled&&units.map(u=><label key={u.id}>
         <input type="checkbox" checked={!!enabled(u.id)} disabled={busy}
           onChange={e=>assign(u,e.target.checked)}/>{u.name}
       </label>)}
+      {!units.length&&<small>Cadastre uma UC em Unidades e materiais.</small>}</>}
     </>}
     {error&&<p role="alert">{error}</p>}
-    {units.length?<label>{admin?'Gerenciar materiais da UC':'Minhas unidades curriculares'}
+    {!access&&<>{units.length?<label>{admin?'Gerenciar materiais da UC':'Minhas unidades curriculares'}
       <select value={current?.id||''} onChange={e=>select(e.target.value)}>
         <option value="">Selecione a unidade</option>
         {units.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
       </select>
     </label>:<p>{admin?'Cadastre a primeira unidade deste curso.':'Nenhuma unidade liberada neste curso.'}</p>}
-    {current&&<UnitLinks key={current.id} course={course} unit={current} admin={admin}/>}
+    {current&&<UnitLinks key={current.id} course={course} unit={current} admin={admin}/>}</>}
   </section>
 }
 function UnitLinks({course,unit,admin}){
@@ -121,7 +167,7 @@ function UnitLinks({course,unit,admin}){
   }
   return <div>
     <h3>{unit.name}</h3>
-    {admin&&<form key={edit?.id||'new'} onSubmit={submit}>
+    {admin&&<details key={edit?.id||'add'} open={!!edit||!links.length}><summary>{edit?'Editar material':'+ Adicionar material'}</summary><form key={edit?.id||'new'} onSubmit={submit}>
       <label>Categoria<select name="category" defaultValue={edit?.category}>
         {categories.map(c=><option key={c}>{c}</option>)}
       </select></label>
@@ -131,7 +177,7 @@ function UnitLinks({course,unit,admin}){
       <button disabled={busy}>{edit?'Salvar alterações':'Adicionar link'}</button>
       {edit&&<button type="button" disabled={busy} onClick={()=>setEdit(null)}>Cancelar</button>}
       <p>Confira também as permissões de compartilhamento no serviço de origem.</p>
-    </form>}
+    </form></details>}
     <p role="status">{message}</p>
     {!links.length&&<p>Nenhum material disponível.</p>}
     {categories.map(c=>{
@@ -202,7 +248,7 @@ function TeacherDirectory({accounts,selected,choose,busy}){
     finally{setSaving(false)}
   }
   return <>
-    <strong>Docentes da Gestão de Laboratórios</strong>
+    <h3>Escolha o docente</h3>
     <input type="search" aria-label="Buscar docente" placeholder="Buscar por nome, e-mail ou área" value={search} onChange={e=>setSearch(e.target.value)}/>
     <button type="button" disabled={saving||busy||status==='loading'} onClick={()=>{
       choose('');setPending(null);setRows([]);setStatus('loading');refresh(n=>n+1)
@@ -232,10 +278,10 @@ function TeacherDirectory({accounts,selected,choose,busy}){
       <button disabled={saving||busy||accounts.some(a=>a.labTeacherId===pending.id)}>Confirmar vínculo</button>
       {error&&<span role="alert">{error}</span>}
     </form>}
-    <label>Conta do Tech Tools<select disabled={saving||busy} value={selected} onChange={e=>{choose(e.target.value);setPending(null)}}>
+    {!pending&&<details open={status==="failed"}><summary>Escolher diretamente no Tech Tools</summary><label>Conta do Tech Tools<select disabled={saving||busy} value={selected} onChange={e=>{choose(e.target.value);setPending(null)}}>
       <option value="">Selecione o docente</option>
       {active.map(a=><option key={a.id} value={a.id}>{a.nome} · {a.email||a.id}</option>)}
-    </select></label>
+    </select></label></details>}
     {current&&<strong>Docente selecionado · {current.nome} · {current.email||current.id}</strong>}
   </>
 }
