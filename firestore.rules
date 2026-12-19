@@ -69,6 +69,28 @@ service cloud.firestore {
       allow get, list: if isAdmin() || resource.data.publicado == true;
       allow create, update, delete: if isAdmin();
     }
+    // Analytics Pro — frequência de docentes autenticados. Aplicar este bloco
+    // de forma aditiva às regras publicadas, sem substituir regras de outros módulos.
+    match /analytics_teacher_events/{id} {
+      allow get, list: if isAdmin();
+      allow create: if request.auth != null
+        && exists(/databases/$(database)/documents/docentes/$(request.auth.uid))
+        && get(/databases/$(database)/documents/docentes/$(request.auth.uid)).data.ativo == true
+        && !isAdmin()
+        && request.resource.data.keys().hasAll(['uid','section','session','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','section','session','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.session is string
+        && request.resource.data.session.matches('[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}')
+        && request.resource.data.section in [
+          'Início', 'Ferramentas', 'Cursos', 'Trilhas de Estudo',
+          'Laboratórios', 'Simuladores', 'Projetos', 'Downloads', 'Suporte',
+          'Portal do Docente · Início', 'Portal do Docente · Agenda',
+          'Portal do Docente · Gestão pedagógica', 'Portal do Docente · Bancadas'
+        ]
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     match /analytics_events/{id} {
       allow get, list: if isAdmin();
       allow create: if request.resource.data.keys().hasAll(['visitor','session','type','section','toolId','toolName','createdAt'])
