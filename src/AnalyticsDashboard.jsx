@@ -1,8 +1,8 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {collection,doc,addDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {collection,doc,addDoc,query,where,onSnapshot,getDocs,serverTimestamp,Timestamp} from 'firebase/firestore';
 import {Users,Eye,MousePointerClick,Download,GraduationCap,Activity,Clock,RefreshCw,FileDown,Printer,BarChart3,Search} from 'lucide-react';
 import {db,auth} from './firebase.js';
-import {dayKey,dateWindow,aggregatePublic,aggregateTeachers,csvRows} from './analyticsMetrics.js';
+import {dayKey,dateWindow,millis,aggregatePublic,aggregateTeachers,csvRows} from './analyticsMetrics.js';
 
 const consentKey='hub-analytics-consent-v1';
 const idleMs=30*60*1000;
@@ -75,18 +75,38 @@ export function TeacherAccessTracker({user,isAdmin,authReady,nav,portalPage}){
 }
 function ShieldNote(){return <Activity size={15} aria-hidden="true"/>}
 
-function useEventStream(name,start,refresh){
+function useEventStream(name,start,end,refresh){
   const [state,S]=useState({rows:[],loading:true,error:'',cached:true,capped:false,stamp:null});
   useEffect(()=>{
-    let live=true;
+    let live=true,off=()=>{},timer=null,running=false;
     S({rows:[],loading:true,error:'',cached:true,capped:false,stamp:null});
-    const q=query(collection(db,name),where('createdAt','>=',Timestamp.fromMillis(start)),orderBy('createdAt','desc'),limit(maxEvents+1));
-    const off=onSnapshot(q,{includeMetadataChanges:true},s=>{
+    // Usa a mesma consulta por datas do Analytics V25, sem ordem e limite
+    // explícitos que causaram erro no ambiente publicado.
+    const q=query(collection(db,name),where('createdAt','>=',Timestamp.fromDate(new Date(start))),where('createdAt','<=',Timestamp.fromDate(new Date(end-1))));
+    const accept=snapshot=>{
       if(!live)return;
-      S({rows:s.docs.slice(0,maxEvents).map(d=>d.data()),loading:false,error:'',cached:s.metadata.fromCache,capped:s.size>maxEvents,stamp:s.metadata.fromCache?null:new Date()});
-    },e=>{if(live)S({rows:[],loading:false,error:e.code||'indisponível',cached:false,capped:false,stamp:null})});
-    return ()=>{live=false;off()};
-  },[name,start,refresh]);
+      const rows=snapshot.docs.map(d=>d.data()).sort((a,b)=>millis(b.createdAt)-millis(a.createdAt));
+      S({rows:rows.slice(0,maxEvents),loading:false,error:'',cached:snapshot.metadata.fromCache,capped:rows.length>maxEvents,stamp:snapshot.metadata.fromCache?null:new Date()});
+    };
+    const fail=e=>{if(live){console.warn('Analytics consulta',name,e.code,e.message);S({rows:[],loading:false,error:e.code||'indisponível',cached:false,capped:false,stamp:null})}};
+    const poll=async()=>{
+      if(!live||running||document.visibilityState!=='visible')return;
+      running=true;
+      try{accept(await getDocs(q))}catch(e){fail(e)}finally{running=false}
+    };
+    const fallback=e=>{
+      if(!live)return;
+      // Não tenta contornar falhas de autorização.
+      if(!['invalid-argument','failed-precondition','unimplemented'].includes(e.code)){fail(e);return}
+      console.warn('Analytics: consulta em tempo real indisponível; usando consulta periódica.',name,e.code,e.message);
+      off();
+      void poll();
+      timer=setInterval(poll,60000);
+      document.addEventListener('visibilitychange',poll);
+    };
+    try{off=onSnapshot(q,{includeMetadataChanges:true},accept,fallback)}catch(e){fallback(e)}
+    return ()=>{live=false;off();if(timer!==null)clearInterval(timer);document.removeEventListener('visibilitychange',poll)};
+  },[name,start,end,refresh]);
   return state;
 }
 function useCatalog(name,refresh){
@@ -138,8 +158,8 @@ export default function AnalyticsDashboard(){
   useEffect(()=>{const timer=setInterval(()=>ClockState(new Date()),60000);return()=>clearInterval(timer)},[]);
   const today=dayKey(clock);
   const period=useMemo(()=>dateWindow(days,new Date(today+'T12:00:00-05:00')),[days,today]);
-  const pub=useEventStream('analytics_events',period.start.getTime(),refresh);
-  const teacher=useEventStream('analytics_teacher_events',period.start.getTime(),refresh);
+  const pub=useEventStream('analytics_events',period.start.getTime(),period.end.getTime(),refresh);
+  const teacher=useEventStream('analytics_teacher_events',period.start.getTime(),period.end.getTime(),refresh);
   const catalogState=useCatalog('ferramentas',refresh),roster=useCatalog('docentes',refresh);
   const catalog=useMemo(()=>Object.fromEntries(catalogState.rows.map(x=>[x.id,{name:x.nome||x.name,area:x.categoria||x.category||'Sem classificação'}])),[catalogState.rows]);
   const metrics=useMemo(()=>aggregatePublic(pub.rows,catalog,period),[pub.rows,catalog,period]);
@@ -170,3 +190,4 @@ export default function AnalyticsDashboard(){
   {tab==='teachers'&&<section className="ap-panel"><h3>Frequência dos docentes</h3><p className="ap-note">Registros de contas docentes autorizadas por seção e horário. Não indicam presença online, horas de aula ou desempenho individual.</p><StateMessage state={teacher} teacher/>{roster.error&&<p className="ap-alert">Não foi possível consultar o cadastro de docentes.</p>}{!roster.loading&&roster.cached&&<p className="ap-alert">Aguardando sincronização do cadastro de docentes.</p>}{teacherReady&&<><div className="analytics-kpis ap-kpis"><Kpi label="Docentes ativos" value={faculty.active} detail="Cadastro habilitado" icon={Users}/><Kpi label="Ativos com acesso" value={faculty.activeAccessed} detail="No período" icon={GraduationCap} color="green"/><Kpi label="Ativos sem registro" value={Math.max(0,faculty.active-faculty.activeAccessed)} detail="No período selecionado" icon={Clock}/><Kpi label="Sessões docentes" value={faculty.sessions} detail={fmt(faculty.visits)+' registros de acesso'} icon={Activity} color="cyan"/></div><div className="ap-filters analytics-controls"><label><Search size={15}/> Buscar docente <input value={search} onChange={e=>F(e.target.value)} placeholder="Nome do docente"/></label><label>Situação <select value={teacherFilter} onChange={e=>TF(e.target.value)}><option value="all">Todos</option><option value="active">Cadastro ativo</option><option value="visited">Com registro</option><option value="not-visited">Ativos sem registro</option></select></label></div><div className="ap-table-wrap"><table><thead><tr><th>Docente</th><th>Cadastro</th><th>Sessões</th><th>Registros</th><th>Dias</th><th>Último acesso</th><th>Última seção</th><th>Mais acessada</th></tr></thead><tbody>{teacherRows.map(r=><tr key={r.id}><td><strong>{r.name}</strong></td><td><span className={'ap-teacher-state '+(r.active===true?'active':'')}>{r.active===true?'Ativo':r.active===false?'Inativo':'Não localizado'}</span></td><td>{fmt(r.sessions)}</td><td>{fmt(r.visits)}</td><td>{fmt(r.days)}</td><td>{r.last===null?'Sem registro':when(r.last)}</td><td>{r.lastSection||'—'}</td><td>{r.topSection}</td></tr>)}</tbody></table>{!teacherRows.length&&<p className="ap-note">Nenhum docente corresponde ao filtro.</p>}</div><p className="ap-note">O histórico nominal começa após a ativação das novas regras; ausência de registro não comprova ausência do docente.</p></>}</section>}
   <footer><p>Coordenação da Área de Energia — Joelson Mendes · SENAI Hub</p><p>Estatísticas de navegadores que aceitaram a coleta; não representam uma contagem exata de pessoas. Sessões anteriores à atualização usavam abas; novas sessões expiram após 30 minutos sem evento. Cliques e registros de cliente podem falhar ou sofrer manipulação. Registros docentes são restritos à coordenação.</p></footer></section>
 }
+
